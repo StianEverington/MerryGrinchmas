@@ -5,50 +5,58 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Merry Grinchmas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Share+Tech+Mono&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Luckiest+Guy&display=swap">
 <style>
-:root{--bg:#060905;--panel:#0d140b;--lime:#9dff2e;--fur:#4fa81c;--red:#ff3b3b;--ink:#e9f5dc;--dim:#7d9468}
+:root{--lime:#b8f23c;--deep:#0b2f10;--red:#e8362f;--cream:#fffbe8;--ink:#f4ffe0;--dim:#b9d89a;--pink:#ff8a80}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Share Tech Mono",ui-monospace,monospace;min-height:100vh;
-background-image:repeating-linear-gradient(0deg,rgba(157,255,46,.035) 0 1px,transparent 1px 3px)}
-h1,h2,h3{font-family:Bungee,Impact,sans-serif;font-weight:400;margin:0;line-height:1.1;color:var(--lime)}
-h1{font-size:clamp(28px,8vw,54px)}h2{font-size:clamp(22px,6vw,34px)}h3{font-size:19px}
-main{max-width:760px;margin:0 auto;padding:22px 16px 90px}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font:18px/1.5 Fredoka,"Trebuchet MS",sans-serif;min-height:100vh;
+background:linear-gradient(rgba(40,130,45,.5),rgba(5,35,12,.8)),url(images/grinchbackground.jpg) center/cover fixed #0b2f10}
+h1,h2,h3{font-family:"Luckiest Guy",Impact,sans-serif;font-weight:400;letter-spacing:.02em;margin:0;line-height:1.1;color:var(--lime);text-shadow:3px 3px 0 var(--deep)}
+h1{font-size:clamp(34px,10vw,62px)}h2{font-size:clamp(24px,7vw,36px)}h3{font-size:22px;margin-top:20px}
+main{position:relative;z-index:1;width:min(760px,calc(100% - 24px));margin:14px auto 76px;padding:22px 18px;background:rgba(8,38,13,.84);border:4px solid var(--lime);border-radius:26px;box-shadow:0 8px 0 var(--deep)}
 .screen{display:none}.screen.on{display:block}
 p{margin:.6em 0;max-width:62ch}
-.say{border-left:4px solid var(--lime);padding:2px 0 2px 14px;margin:18px 0}
-.dim{color:var(--dim)}
+.say{background:rgba(255,251,232,.1);border-left:6px solid var(--lime);border-radius:0 14px 14px 0;padding:4px 14px;margin:16px 0}
+.dim{color:var(--dim)}.tag{color:var(--lime)}.bad{color:var(--pink)}
 button,input{font:inherit}
-button{background:var(--lime);color:#061004;border:0;border-radius:6px;padding:12px 18px;font-weight:700;cursor:pointer;min-height:48px}
-button:hover{filter:brightness(1.1)}button:disabled{background:#2c3a22;color:#667a58;cursor:not-allowed}
-button.ghost{background:transparent;color:var(--lime);border:1px solid var(--fur)}
-input[type=text]{width:100%;background:#000;color:var(--lime);border:1px solid var(--fur);border-radius:6px;padding:13px;font-size:18px;letter-spacing:.06em;text-transform:uppercase}
+button{background:var(--red);color:#fff;border:3px solid var(--deep);border-radius:14px;padding:12px 18px;font-weight:600;cursor:pointer;min-height:48px;box-shadow:0 4px 0 var(--deep)}
+button:hover{filter:brightness(1.1)}button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--deep)}
+button:disabled{background:#3a5a3a;color:#8aa88a;box-shadow:none;cursor:not-allowed}
+button.ghost{background:var(--lime);color:var(--deep)}
+input[type=text]{width:100%;background:var(--cream);color:var(--deep);border:3px solid var(--lime);border-radius:12px;padding:12px;font-weight:600;font-size:19px;letter-spacing:.06em;text-transform:uppercase}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
-.cards{display:grid;gap:14px;margin:22px 0}
+.cards{display:grid;gap:14px;margin:18px 0}
 @media(min-width:620px){.cards{grid-template-columns:repeat(3,1fr)}}
-.card{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;background:var(--panel);border:1px solid var(--fur);border-radius:10px;padding:16px 12px;color:var(--ink);min-height:0}
-.card:hover{border-color:var(--lime);filter:none;background:#122010}
-.ava{width:104px;height:104px;border-radius:50%;border:3px solid var(--lime);background:#000;object-fit:cover;display:grid;place-items:center;font:34px Bungee,sans-serif;color:var(--lime);overflow:hidden}
-.card b{font-family:Bungee,sans-serif;font-weight:400;color:var(--lime);font-size:18px}
-.stats{font-size:14px;color:var(--dim);line-height:1.4}.stats span{color:var(--red)}
+.card{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;background:rgba(255,251,232,.1);color:var(--ink);border:3px solid var(--lime);border-radius:20px;padding:16px 12px}
+.card:hover{background:rgba(184,242,60,.2);filter:none}
+.ava{width:104px;height:104px;border-radius:50%;border:4px solid var(--lime);background:var(--cream);object-fit:cover;display:grid;place-items:center;font:36px "Luckiest Guy",sans-serif;color:var(--deep);overflow:hidden}
+.card b{font:400 21px "Luckiest Guy",sans-serif;color:var(--lime);text-shadow:2px 2px 0 var(--deep)}
+.stats{font-size:15px;color:var(--dim);line-height:1.4}.stats span{color:var(--pink)}
 .rounds{display:grid;gap:10px;margin-top:10px}
-.rounds button{display:flex;justify-content:space-between;text-align:left;background:var(--panel);color:var(--ink);border:1px solid var(--fur)}
+.rounds button{display:flex;justify-content:space-between;text-align:left;background:rgba(255,251,232,.12);color:var(--ink);border-color:var(--lime)}
 .rounds button:disabled{opacity:.55}
-.tag{color:var(--lime)}.bad{color:var(--red)}
-.spots li{margin:8px 0}
-.back{margin-bottom:18px}
-.q{display:block;width:100%;text-align:left;background:var(--panel);color:var(--ink);border:1px solid var(--fur);margin:10px 0;font-weight:400}
+.spots li{margin:10px 0}
+.back{margin-bottom:16px}
+.q{display:block;width:100%;text-align:left;background:var(--cream);color:var(--deep);margin:10px 0;font-weight:500}
 .msg{min-height:1.6em;margin-top:12px}
-.reveal{border:2px dashed var(--lime);padding:16px;margin-top:18px;background:rgba(157,255,46,.07)}
+.reveal{border:3px dashed var(--lime);border-radius:16px;padding:16px;margin-top:18px;background:rgba(184,242,60,.15)}
+.cut{display:block;max-width:100%;height:auto;margin:10px auto;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
+.pic{display:block;width:100%;max-width:300px;margin:12px auto;border-radius:18px;border:4px solid var(--lime);object-fit:cover}
+.hero{display:grid;gap:12px;align-items:center}
+@media(min-width:620px){.hero{grid-template-columns:1.4fr 1fr}}
+.hero .cut{max-height:260px}
+.face{position:relative;max-width:520px;margin:12px auto;border-radius:18px;overflow:hidden;border:4px solid var(--lime);line-height:0;cursor:pointer}
+.face img{width:100%;height:auto}
+.hot{position:absolute;left:44%;top:44%;width:12%;height:16%;min-height:0;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none}
+.hot:active{transform:none}
+#vault{transition:transform .15s}
+.clock{font:clamp(32px,10vw,64px) "Luckiest Guy",sans-serif;color:var(--lime);text-shadow:3px 3px 0 var(--deep);margin:18px 0}
 .shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-.flash{animation:fl .9s}@keyframes fl{0%{background:#9dff2e}100%{background:var(--bg)}}
-#grinch{width:150px;display:block;margin:6px auto 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#vault{position:relative;transition:transform .15s}
-footer{position:fixed;left:0;right:0;bottom:0;padding:8px 16px;background:#000;border-top:1px solid #1c2a14;font-size:12px;color:#4d5f3f;display:flex;justify-content:space-between;align-items:center}
-footer label{cursor:pointer}footer a{color:#4d5f3f}
-#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-main{position:relative;z-index:1}footer{z-index:2}
-.clock{font:clamp(30px,9vw,60px) Bungee,sans-serif;color:var(--lime);margin:22px 0;word-spacing:.15em}
+.flash{animation:fl .9s}@keyframes fl{0%{box-shadow:inset 0 0 0 100vmax rgba(184,242,60,.85)}100%{box-shadow:inset 0 0 0 100vmax rgba(184,242,60,0)}}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+footer{position:fixed;left:0;right:0;bottom:0;z-index:2;padding:8px 16px;background:var(--deep);border-top:3px solid var(--lime);font-size:13px;color:var(--dim);display:flex;justify-content:space-between;align-items:center}
+footer label{cursor:pointer}footer a{color:var(--dim)}
 @media(prefers-reduced-motion:reduce){.shake,.flash{animation:none}}
 </style>
 </head>
@@ -59,6 +67,7 @@ main{position:relative;z-index:1}footer{z-index:2}
 <!-- GATE -->
 <section id="gate" class="screen">
   <h1>VAULT SEALED</h1>
+  <img class="pic" src="images/grinch8.jpg" alt="The Grinch running off with a sack of stolen presents">
   <div class="say"><p>Nice try. My portal opens on Christmas morning. Until then I’m guarding your presents. Go to sleep.</p></div>
   <div class="clock" id="clock" aria-live="off"></div>
   <p class="dim">This page opens by itself when the countdown ends.</p>
@@ -66,12 +75,13 @@ main{position:relative;z-index:1}footer{z-index:2}
 
 <!-- HOME -->
 <section id="home" class="screen on">
-  <h1>GRINCH-OS v2.0</h1>
-  <h2 style="margin-top:6px;color:var(--red)">The Re-Stolen Christmas</h2>
+  <h1>MERRY GRINCHMAS</h1>
+  <h2 style="margin-top:6px;color:#ff6b5e">The Re-Stolen Christmas</h2>
   <div class="say">
     <p>Remember last year, when I hijacked your little group chat? Honestly, iconic. Best Christmas I’ve ever had.</p>
     <p>So this year I upgraded. I’ve seized your presents. Three suspects. One house. Good luck.</p>
   </div>
+  <img class="cut" src="images/grinch6.jpg" alt="The Grinch tossing a bauble to Max the dog" style="max-height:270px">
   <h3>Pick your avatar</h3>
   <div class="cards" id="cards"></div>
   <h3>Missions</h3>
@@ -88,7 +98,7 @@ main{position:relative;z-index:1}footer{z-index:2}
 <section id="r1" class="screen">
   <button class="ghost back" data-go="home">Back</button>
   <h2>Round 1: Alibi Check</h2>
-  <div class="say"><p id="r1Text"></p></div>
+  <div class="hero"><div class="say"><p id="r1Text"></p></div><img class="cut" src="images/grinch.jpg" alt="The Grinch gesturing with a sly smile"></div>
   <input id="r1In" type="text" placeholder="WORD-WORD-WORD" autocomplete="off" aria-label="Combined code">
   <p class="dim">Each of you holds one piece. Shout across the room, then type all three.</p>
   <button id="r1Go">Unlock cache</button>
@@ -100,6 +110,7 @@ main{position:relative;z-index:1}footer{z-index:2}
 <section id="r2" class="screen">
   <button class="ghost back" data-go="home">Back</button>
   <h2>Round 2: Memory Quiz</h2>
+  <img class="pic" src="images/grinch3.jpg" alt="The Grinch glaring suspiciously" style="max-width:260px;aspect-ratio:1;object-position:50% 30%">
   <div class="say"><p id="r2Text"></p></div>
   <div id="r2List"></div>
   <div class="msg" id="r2Msg" aria-live="polite"></div>
@@ -109,20 +120,13 @@ main{position:relative;z-index:1}footer{z-index:2}
 <section id="r3" class="screen">
   <button class="ghost back" data-go="home">Back</button>
   <h2>Round 3: The Vault</h2>
-  <svg id="grinch" viewBox="0 0 200 220" role="img" aria-label="The Grinch’s face">
-    <path d="M100 8c-34 0-62 26-62 70 0 50 24 118 62 130 38-12 62-80 62-130C162 34 134 8 100 8z" fill="#4fa81c" stroke="#9dff2e" stroke-width="3"/>
-    <path d="M52 66q22-18 44 4M148 66q-22-18-44 4" fill="none" stroke="#061004" stroke-width="7" stroke-linecap="round"/>
-    <ellipse cx="72" cy="86" rx="13" ry="9" fill="#e8e03a"/><ellipse cx="128" cy="86" rx="13" ry="9" fill="#e8e03a"/>
-    <circle cx="74" cy="87" r="4" fill="#000"/><circle cx="126" cy="87" r="4" fill="#000"/>
-    <path id="nose" d="M92 104q8-8 16 0l-4 24q-4 5-8 0z" fill="#3a8a14" stroke="#061004" stroke-width="3"/>
-    <path d="M62 160q38 30 76 0" fill="none" stroke="#061004" stroke-width="7" stroke-linecap="round"/>
-    <path d="M70 168l8 12 8-10 8 12 8-12 8 10 8-12 8 10" fill="none" stroke="#e9f5dc" stroke-width="4" stroke-linejoin="round"/>
-  </svg>
+  <div class="face" id="grinch"><img src="images/grinch2.jpg" alt="The Grinch glaring at you"><button id="nose" class="hot" aria-label="The Grinch’s nose"></button></div>
   <div class="say"><p>99% complete. Did you really think I’d put the “UNLOCK VAULT” button on the main page? Amateurs.</p></div>
   <button id="vault">UNLOCK VAULT</button>
   <div class="msg bad" id="r3Msg" aria-live="polite"></div>
   <p class="dim" id="r3Hint" hidden></p>
   <div class="reveal" id="r3Rev" hidden></div>
+  <img class="cut" id="r3Pic" src="images/grinch7.jpg" alt="Merry Grinchmas" style="max-height:380px;width:auto;border-radius:16px" hidden>
 </section>
 
 </main>
@@ -229,11 +233,11 @@ function openKid(k){
   head.insertAdjacentHTML("beforeend", `<h2>${esc(k.name)} CHANNEL</h2>`);
   body.appendChild(head);
   body.insertAdjacentHTML("beforeend",
-    `<div class="say"><p>Welcome, ${esc(k.name)}. I hid two decoy tags with <span class="bad">your</span> name on them. Only one is real. The word on it is useless alone.</p></div>
+    `<img class="cut" src="images/grinch5.jpg" alt="The Grinch in a stripy scarf" style="float:right;height:200px;width:auto;margin:0 0 8px 12px"><div class="say"><p>Welcome, ${esc(k.name)}. I hid two decoy tags with <span class="bad">your</span> name on them. Only one is real. The word on it is useless alone.</p></div>
      <p>${esc(k.roast)}</p>
      <h3>Decode these clues</h3>
      <ol class="spots">${k.spots.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
-     <p class="dim">Found the word? Keep it secret. Then team up for Round 1.</p>`);
+     <p class="dim">Found the word? Keep it secret. Then team up for Round 1.</p><div style="clear:both"></div>`);
   show("kid");
 }
 
@@ -300,7 +304,7 @@ let rigN = 0;
 function solved(){
   if (S.r3 && !$("#r3Rev").hidden) return;
   S.r3 = true; save(); sfx.win();
-  const rev = $("#r3Rev"); rev.hidden = false; rev.textContent = CONFIG.finalReveal;
+  const rev = $("#r3Rev"); rev.hidden = false; rev.textContent = CONFIG.finalReveal; $("#r3Pic").hidden = false;
   $("#r3Msg").textContent = "";
   document.body.classList.add("flash"); setTimeout(()=>document.body.classList.remove("flash"),900);
 }
@@ -321,7 +325,7 @@ function startHintTimer(){
   clearTimeout(hintTimer);
   hintTimer = setTimeout(() => { const h = $("#r3Hint"); h.textContent = CONFIG.r3Hint; h.hidden = false; }, CONFIG.r3HintAfterSeconds*1000);
 }
-if (S.r3){ const rev = $("#r3Rev"); rev.hidden = false; rev.textContent = CONFIG.finalReveal; }
+if (S.r3){ const rev = $("#r3Rev"); rev.hidden = false; rev.textContent = CONFIG.finalReveal; $("#r3Pic").hidden = false; }
 
 $("#reset").onclick = e => {
   e.preventDefault();
