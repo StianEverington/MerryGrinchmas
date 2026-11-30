@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Merry Grinchmas</title>
+<title>GRINCH-OS v2.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Share+Tech+Mono&display=swap">
 <style>
@@ -138,18 +138,18 @@ const CONFIG = {
     { id:"k1", name:"REY", img:"avatars/rey.png",
       stats:{ threat:"Toxic (see bedroom)", weakness:"Nail polish", role:"Minister of Mess" },
       roast:"Queen of nails and makeup. Ruler of the smelliest bedroom in the county. Even I live in a cave and I wouldn’t go in there.",
-      spots:["Under the fruit bowl","Inside the blue coat pocket"], code:"SLUDGE" },
+      spots:["Where the healthy things you pretend to like sit in a pile, I hid something under the pile. Don’t eat the evidence.","Warm and blue, it hangs by the door. It has no sleeves for my secret, only a pocket for your sweets and tissues."], code:"SLUDGE" },
     { id:"k2", name:"TD", img:"avatars/td.png",
       stats:{ threat:"Horizontal", weakness:"Sleep. Always sleep.", role:"Head of Napping and Complaining" },
       roast:"Professional sleeper. Moans about everything, then naps to recover from the moaning. I’ve met rocks with more get-up-and-go.",
-      spots:["Behind the router","Taped inside the cutlery drawer"], code:"404" },
+      spots:["I stole the thing that lets you scroll all day. It blinks and never sleeps (unlike you). Look behind the blinking box.","Knives, forks, spoons, all lined up neat. Slide it open and look for sticky tape. Mind your fingers."], code:"404" },
     { id:"k3", name:"OLLIE", img:"avatars/ollie.png",
       stats:{ threat:"Dangerously cheerful", weakness:"Chicken (says he hates it)", role:"Chief Morale Officer" },
       roast:"So kind. So gentle. So suspiciously fine with everything. It’s disturbing. Yet every meal gets a moan, and you “don’t even like chicken”. Liar.",
-      spots:["Inside a boot by the door","Under the cushion on the sofa"], code:"ONION" }
+      spots:["Not a sock, not a shoe, but it keeps your toes dry in the snow. By the door, I stuffed a secret down in the toe.","Where crumbs and lost coins go to hide, lift the soft seat and look inside."], code:"ONION" }
   ],
-  r1Intro: "I hid decoy tags around the house. Each of you has two hiding spots. One has a real tag, one is a decoy. None of your words work alone. Combine all three.",
-  r1Reveal: "RATION CACHE #1 UNLOCKED. Look inside the bread bin. Cheeky, I know.",
+  r1Intro: "I hid decoy tags around the house. Each of you has two riddles. One leads to a real tag, one leads to a decoy. None of your words work alone. Combine all three.",
+  r1Reveal: "RATION CACHE #1 UNLOCKED. Find the box with a lid where loaves go to get stale. It lives in the kitchen. Try not to leave crumbs.",
   r2Intro: "I’ve been watching your house all day. Four observations. One is a lie. Go and check, then tap the lie. Get it wrong and I laugh at you for 15 seconds.",
   r2Statements: [
     { t:"There are 3 mugs on the kitchen side.", lie:false },
@@ -164,7 +164,7 @@ const CONFIG = {
   noseTaps: 5,
   r3Hint: "Hint: Grinches have a very sensitive nose. Or look at the tiny switch at the bottom.",
   r3HintAfterSeconds: 45,
-  finalReveal: "OVERRIDE ACCEPTED. The main haul is hidden in the wardrobe in the spare room, top shelf. Merry Christmas, you clever lot."
+  finalReveal: "OVERRIDE ACCEPTED. The main haul sleeps where the spare room keeps its clothes, up high where short Grinches can’t reach. Merry Christmas, you clever lot."
 };
 /* ================== END OF EDIT BLOCK ================== */
 
@@ -231,7 +231,7 @@ function openKid(k){
   body.insertAdjacentHTML("beforeend",
     `<div class="say"><p>Welcome, ${esc(k.name)}. I hid two decoy tags with <span class="bad">your</span> name on them. Only one is real. The word on it is useless alone.</p></div>
      <p>${esc(k.roast)}</p>
-     <h3>Check these spots</h3>
+     <h3>Decode these clues</h3>
      <ol class="spots">${k.spots.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
      <p class="dim">Found the word? Keep it secret. Then team up for Round 1.</p>`);
   show("kid");
