@@ -260,7 +260,7 @@ const CONFIG = {
   ],
   // Site stays sealed until this moment (device clock). Format: YYYY-MM-DDTHH:MM:SS
   // Add ?preview to the web address to bypass the lock while testing.
-  opensAt: "2026-12-25T07:00:00",
+  opensAt: "2026-12-25T16:00:00",
   noseTaps: 5,
   r3Hint: "Hint: Grinches have a very sensitive nose. Or look at the tiny switch at the bottom.",
   r3HintAfterSeconds: 45,
@@ -292,4 +292,389 @@ function avatar(k){
   img.className = "ava"; img.alt = k.name + " avatar"; img.src = k.img;
   img.onerror = () => {
     const d = document.createElement("div");
-    d.className = "ava"; d.textContent = k.name.replace(/[^A
+    d.className = "ava"; d.textContent = k.name.replace(/[^A-Z]/gi,"").slice(0,1) || "?";
+    img.replaceWith(d);
+  };
+  return img;
+}
+
+function renderHome(){
+  const cards = $("#cards"); cards.innerHTML = "";
+  CONFIG.kids.forEach(k => {
+    const b = document.createElement("button");
+    b.className = "card";
+    b.setAttribute("aria-label", "Open " + k.name + " channel");
+    b.appendChild(avatar(k));
+    b.insertAdjacentHTML("beforeend",
+      `<b>${esc(k.name)}</b><div class="stats">Threat level: <span>${esc(k.stats.threat)}</span><br>Known weakness: ${esc(k.stats.weakness)}<br>Role: ${esc(k.stats.role)}</div>`);
+    b.onclick = () => openKid(k);
+    cards.appendChild(b);
+  });
+  const r = $("#rounds"); r.innerHTML = "";
+  [["r1","Round 1: Alibi Check",true,S.r1],["r2","Round 2: Whack-a-Grinch",S.r1,S.r2],["pz","Round 3: Rebuild the Grinch",S.r2,S.pz],["tv","Round 4: Family Trivia",S.pz,S.tr],["nl","Round 5: Number Lock",S.tr,S.nl],["r3","Round 6: The Vault",S.nl,S.r3]]
+  .forEach(([id,label,open,done]) => {
+    const b = document.createElement("button");
+    b.disabled = !open;
+    b.innerHTML = `<span>${label}</span><span class="${done?"tag":"dim"}">${done?"DONE":open?"OPEN":"LOCKED"}</span>`;
+    b.onclick = () => show(id);
+    r.appendChild(b);
+  });
+}
+
+function openKid(k){
+  const body = $("#kidBody");
+  body.innerHTML = "";
+  const head = document.createElement("div");
+  head.style.cssText = "display:flex;gap:16px;align-items:center";
+  head.appendChild(avatar(k));
+  head.insertAdjacentHTML("beforeend", `<h2>${esc(k.name)} CHANNEL</h2>`);
+  body.appendChild(head);
+  body.insertAdjacentHTML("beforeend",
+    `<img class="cut" src="images/grinch5.jpg" alt="The Grinch in a stripy scarf" style="float:right;height:200px;width:auto;margin:0 0 8px 12px"><div class="say"><p>Welcome, ${esc(k.name)}. I hid two decoy tags with <span class="bad">your</span> name on them. Only one is real. The word on it is useless alone.</p></div>
+     <p>${esc(k.roast)}</p>
+     <h3>Decode these clues</h3>
+     <ol class="spots">${k.spots.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
+     <p class="dim">Found the word? Keep it secret. Then team up for Round 1.</p><div style="clear:both"></div>`);
+  show("kid");
+}
+
+/* Round 1 */
+$("#r1Text").textContent = CONFIG.r1Intro;
+const norm = s => s.toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean).sort().join("|");
+function r1Check(){
+  const ok = norm($("#r1In").value) === norm(CONFIG.kids.map(k => k.code).join(" "));
+  const m = $("#r1Msg");
+  if (ok){
+    S.r1 = true; save(); m.textContent = ""; sfx.ok();
+    const rev = $("#r1Rev"); rev.hidden = false; rev.textContent = CONFIG.r1Reveal;
+    document.body.classList.add("flash"); setTimeout(()=>document.body.classList.remove("flash"),900);
+  } else {
+    sfx.bad(); m.className = "msg bad shake"; m.textContent = "Wrong. Did one of you copy the decoy? Pathetic.";
+    setTimeout(()=>m.classList.remove("shake"),400);
+  }
+}
+$("#r1Go").onclick = r1Check;
+$("#r1In").addEventListener("keydown", e => { if (e.key === "Enter") r1Check(); });
+if (S.r1){ const rev = $("#r1Rev"); rev.hidden = false; rev.textContent = CONFIG.r1Reveal; }
+
+/* Round 2: Whack-a-Grinch */
+const W = { on:false, score:0, t:CONFIG.whackSeconds, tm:null, sp:null };
+const holes = [];
+const GRINCHES = [["images/grinch2.jpg","50% 50%"],["images/grinch3.jpg","50% 28%"]];
+$("#r2Text").textContent = CONFIG.r2Intro.replace(/\{(\w+)\}/g, (m,k) => ({ target:CONFIG.whackTarget, seconds:CONFIG.whackSeconds, penalty:CONFIG.whackPenalty })[k] ?? m);
+$("#wTarget").textContent = CONFIG.whackTarget;
+for (let i = 0; i < 9; i++){
+  const h = document.createElement("button");
+  h.className = "hole"; h.setAttribute("aria-label", "Hole " + (i+1));
+  h.addEventListener("pointerdown", e => { e.preventDefault(); wHit(h); });
+  h.addEventListener("click", e => { if (e.detail === 0) wHit(h); });
+  $("#wGrid").appendChild(h); holes.push(h);
+}
+function wDraw(){ $("#wScore").textContent = W.score; $("#wTime").textContent = W.t; }
+function wClear(h){ clearTimeout(h._to); h.innerHTML = ""; delete h.dataset.busy; delete h.dataset.kind; }
+function wSpawn(){
+  if (!W.on) return;
+  const free = holes.filter(h => !h.dataset.busy);
+  if (free.length){
+    const h = free[(Math.random()*free.length)|0], isKid = Math.random() < CONFIG.whackKidChance;
+    let el;
+    if (isKid) el = avatar(CONFIG.kids[(Math.random()*CONFIG.kids.length)|0]);
+    else { const g = GRINCHES[(Math.random()*GRINCHES.length)|0]; el = new Image(); el.src = g[0]; el.alt = ""; el.style.objectPosition = g[1]; }
+    el.classList.add("tgt");
+    h.innerHTML = ""; h.dataset.busy = "1"; h.dataset.kind = isKid ? "kid" : "grinch"; h.appendChild(el);
+    h._to = setTimeout(() => wClear(h), CONFIG.whackLife);
+  }
+  W.sp = setTimeout(wSpawn, Math.round(800 - 350*(1 - W.t/CONFIG.whackSeconds)));
+}
+function wHit(h){
+  if (!W.on || !h.dataset.busy) return;
+  const kid = h.dataset.kind === "kid";
+  W.score = kid ? Math.max(0, W.score - CONFIG.whackPenalty) : W.score + 1;
+  kid ? sfx.bad() : sfx.boing();
+  wClear(h);
+  h.innerHTML = `<span class="pts ${kid ? "bad" : "tag"}">${kid ? "-" + CONFIG.whackPenalty : "+1"}</span>`;
+  h.classList.add(kid ? "miss" : "hit");
+  setTimeout(() => { h.classList.remove("hit","miss"); if (!h.dataset.busy) h.innerHTML = ""; }, 300);
+  wDraw();
+  if (W.score >= CONFIG.whackTarget) wEnd(true);
+}
+function wStop(){
+  if (!W.on) return;
+  W.on = false; clearInterval(W.tm); clearTimeout(W.sp); holes.forEach(wClear);
+  $("#wGo").disabled = false; $("#wGo").textContent = "Start";
+}
+function wEnd(won){
+  wStop();
+  const m = $("#r2Msg");
+  $("#wGo").textContent = "Play again";
+  if (won){
+    S.r2 = true; save(); sfx.win();
+    m.className = "msg tag"; m.textContent = "Fine. You whacked enough Grinches. Round 3 is open. You still won’t crack it.";
+    document.body.classList.add("flash"); setTimeout(() => document.body.classList.remove("flash"), 900);
+  } else {
+    sfx.bad(); m.className = "msg bad shake";
+    m.textContent = `Only ${W.score}! I needed ${CONFIG.whackTarget}. Pathetic. Try again.`;
+    setTimeout(() => m.classList.remove("shake"), 400);
+  }
+}
+$("#wGo").onclick = () => {
+  if (W.on) return;
+  W.on = true; W.score = 0; W.t = CONFIG.whackSeconds; wDraw();
+  $("#wGo").disabled = true; $("#r2Msg").className = "msg"; $("#r2Msg").textContent = "";
+  W.tm = setInterval(() => { W.t--; wDraw(); if (W.t <= 0) wEnd(false); }, 1000);
+  wSpawn();
+};
+wDraw();
+if (S.r2) $("#r2Msg").textContent = "Round 3 is already open. Play again if you fancy it.";
+
+/* Round 3: Sliding puzzle */
+const PZ = { pos:[0,1,2,3,4,5,6,7,8], done:false };
+const pzTiles = [];
+$("#pzText").textContent = CONFIG.pzIntro;
+$("#pzQText").textContent = CONFIG.pzQuestion;
+for (let v = 0; v < 9; v++){
+  const t = document.createElement("button");
+  t.className = "tile"; t.setAttribute("aria-label", "Puzzle tile");
+  t.style.backgroundPosition = `${[26.92,50,73.08][v%3]}% ${Math.floor(v/3)*50}%`;
+  if (v === 8){ t.style.opacity = 0; t.tabIndex = -1; }
+  t.onclick = () => pzTap(v);
+  $("#pzBoard").appendChild(t); pzTiles.push(t);
+}
+function pzPlace(){
+  PZ.pos.forEach((slot, v) => { pzTiles[v].style.left = (slot%3)*33.333 + "%"; pzTiles[v].style.top = Math.floor(slot/3)*33.333 + "%"; });
+}
+function pzShuffle(){
+  PZ.pos = [0,1,2,3,4,5,6,7,8]; PZ.done = false; let last = -1;
+  for (let i = 0; i < 150; i++){
+    const e = PZ.pos[8];
+    const nb = [e-3, e+3, e%3 ? e-1 : -1, e%3 < 2 ? e+1 : -1].filter(x => x >= 0 && x < 9 && x !== last);
+    const sl = nb[(Math.random()*nb.length)|0], v = PZ.pos.indexOf(sl);
+    PZ.pos[v] = e; PZ.pos[8] = sl; last = e;
+  }
+  if (PZ.pos.every((sl, v) => sl === v)) return pzShuffle();
+  pzTiles[8].style.opacity = 0; pzPlace();
+}
+function pzTap(v){
+  if (PZ.done || v === 8) return;
+  const sl = PZ.pos[v], e = PZ.pos[8];
+  if (Math.abs(Math.floor(sl/3) - Math.floor(e/3)) + Math.abs(sl%3 - e%3) !== 1) return;
+  PZ.pos[v] = e; PZ.pos[8] = sl; tone(520, 0, .06, "square", .05); pzPlace();
+  if (PZ.pos.every((x, i) => x === i)){
+    PZ.done = true; pzTiles[8].style.opacity = 1; sfx.ok();
+    $("#pzQ").hidden = false; $("#pzShuffle").hidden = true;
+    setTimeout(() => $("#pzIn").focus(), 400);
+  }
+}
+const pzNorm = t => t.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+function pzAnswer(){
+  const m = $("#pzMsg");
+  if (CONFIG.pzAnswers.map(pzNorm).includes(pzNorm($("#pzIn").value))){
+    S.pz = true; save(); sfx.win();
+    m.className = "msg tag"; m.textContent = "Correct. Annoying. Round 4 is open.";
+    $("#pzForm").hidden = true;
+    document.body.classList.add("flash"); setTimeout(() => document.body.classList.remove("flash"), 900);
+  } else {
+    sfx.bad(); m.className = "msg bad shake"; m.textContent = "Wrong. Even the dog knows where I live.";
+    setTimeout(() => m.classList.remove("shake"), 400);
+  }
+}
+$("#pzGo").onclick = pzAnswer;
+$("#pzIn").addEventListener("keydown", e => { if (e.key === "Enter") pzAnswer(); });
+$("#pzShuffle").onclick = () => { if (!PZ.done) pzShuffle(); };
+if (S.pz){
+  PZ.done = true; pzPlace(); pzTiles[8].style.opacity = 1;
+  $("#pzQ").hidden = false; $("#pzShuffle").hidden = true; $("#pzForm").hidden = true;
+  $("#pzMsg").className = "msg tag"; $("#pzMsg").textContent = "Solved. Round 4 is open.";
+} else pzShuffle();
+
+/* Round 4: Family trivia */
+const TV = { k:0, lock:{}, t:null };
+const tvIdx = (k, i) => k*3 + i;
+const tvDoneKid = k => [0,1,2].every(i => S.tq[tvIdx(k,i)]);
+$("#tvText").textContent = CONFIG.triviaIntro;
+$("#tvFinalText").textContent = "All nine letters, in the right order. Type the secret place.";
+function renderTrivia(){
+  clearTimeout(TV.t);
+  const tabs = $("#tvTabs"), body = $("#tvBody"); tabs.innerHTML = ""; body.innerHTML = "";
+  CONFIG.kids.forEach((kid, k) => {
+    const b = document.createElement("button");
+    b.className = "ghost" + (k === TV.k ? " on" : "");
+    b.textContent = `${kid.name} ${[0,1,2].filter(i => S.tq[tvIdx(k,i)]).length}/3`;
+    b.onclick = () => { TV.k = k; renderTrivia(); };
+    tabs.appendChild(b);
+  });
+  let locked = false;
+  CONFIG.trivia[TV.k].forEach((q, i) => {
+    const idx = tvIdx(TV.k, i), card = document.createElement("div");
+    card.className = "tq";
+    card.insertAdjacentHTML("beforeend", `<p>${esc(q.q)}</p>`);
+    if (S.tq[idx]) card.insertAdjacentHTML("beforeend", `<div class="ltr">Letter: ${esc(q.letter)}</div>`);
+    else {
+      const left = Math.ceil(((TV.lock[idx] || 0) - Date.now())/1000), opts = document.createElement("div");
+      opts.className = "opts";
+      CONFIG.triviaOptions.forEach(o => {
+        const b = document.createElement("button");
+        b.className = "q"; b.textContent = o; b.disabled = left > 0;
+        b.onclick = () => tvAnswer(idx, q, o);
+        opts.appendChild(b);
+      });
+      card.appendChild(opts);
+      if (left > 0){ locked = true; card.insertAdjacentHTML("beforeend", `<p class="bad">Locked for ${left}s. Think harder.</p>`); }
+    }
+    body.appendChild(card);
+  });
+  if (locked) TV.t = setTimeout(renderTrivia, 1000);
+  $("#tvLetters").innerHTML = S.tq.map((d, n) => `<div class="slot">${d ? esc(CONFIG.trivia[(n/3)|0][n%3].letter) : "?"}</div>`).join("");
+  $("#tvFinal").hidden = !(S.tr || [0,1,2].some(tvDoneKid));
+  if (S.tr){ $("#tvIn").hidden = true; $("#tvGo").hidden = true; $("#tvFMsg").className = "msg tag"; $("#tvFMsg").textContent = "Whoville. Solved. Round 5 is open."; }
+}
+const tvInsults = ["Wrong. Spectacularly wrong.","No. Did you even look at them?","Incorrect. I am delighted.","Even the dog knew that one."];
+function tvAnswer(idx, q, o){
+  if (o === q.a){
+    S.tq[idx] = true; save(); sfx.ok();
+    $("#tvMsg").className = "msg tag"; $("#tvMsg").textContent = "Correct. Annoying. Take your letter.";
+  } else {
+    sfx.bad(); TV.lock[idx] = Date.now() + CONFIG.triviaLock*1000;
+    $("#tvMsg").className = "msg bad"; $("#tvMsg").textContent = tvInsults[(Math.random()*tvInsults.length)|0];
+  }
+  renderTrivia();
+}
+function tvFinalCheck(){
+  const w = $("#tvIn").value.toUpperCase().replace(/[^A-Z!]/g, ""), m = $("#tvFMsg");
+  if (w === CONFIG.triviaWord || w === CONFIG.triviaWord.replace(/!/g, "")){
+    S.tr = true; save(); sfx.win(); renderTrivia();
+    document.body.classList.add("flash"); setTimeout(() => document.body.classList.remove("flash"), 900);
+  } else {
+    sfx.bad(); m.className = "msg bad shake"; m.textContent = "Nope. Try rearranging them, genius.";
+    setTimeout(() => m.classList.remove("shake"), 400);
+  }
+}
+$("#tvGo").onclick = tvFinalCheck;
+$("#tvIn").addEventListener("keydown", e => { if (e.key === "Enter") tvFinalCheck(); });
+renderTrivia();
+
+/* Round 5: Number lock */
+$("#nlText").textContent = CONFIG.lockIntro;
+const nlIn = [];
+CONFIG.lock.forEach((d, i) => {
+  const box = document.createElement("div"); box.className = "dial";
+  box.insertAdjacentHTML("beforeend", `<p>${esc(d.clue)}</p>`);
+  const up = document.createElement("button"), dn = document.createElement("button"), inp = document.createElement("input");
+  up.className = dn.className = "ghost"; up.textContent = "▲"; dn.textContent = "▼";
+  up.setAttribute("aria-label", "Up"); dn.setAttribute("aria-label", "Down");
+  inp.type = "number"; inp.className = "num"; inp.inputMode = "numeric"; inp.min = 0; inp.max = 99; inp.value = 0;
+  inp.setAttribute("aria-label", "Number " + (i+1));
+  const step = n => { inp.value = Math.max(0, Math.min(99, (parseInt(inp.value, 10) || 0) + n)); tone(600 + n*80, 0, .05, "square", .04); };
+  up.onclick = () => step(1); dn.onclick = () => step(-1);
+  box.append(up, inp, dn); $("#nlDials").appendChild(box); nlIn.push(inp);
+});
+function nlOpen(){
+  const m = $("#nlMsg");
+  S.nl = true; save(); sfx.win();
+  m.className = "msg tag"; m.textContent = "Click. The lock is open. Fine. The final round is yours.";
+  $("#nlGo").hidden = true; nlIn.forEach(i => i.disabled = true);
+}
+$("#nlGo").onclick = () => {
+  if (nlIn.every((inp, i) => parseInt(inp.value, 10) === CONFIG.lock[i].n)){
+    nlOpen();
+    document.body.classList.add("flash"); setTimeout(() => document.body.classList.remove("flash"), 900);
+  } else {
+    const m = $("#nlMsg"); sfx.bad(); m.className = "msg bad shake";
+    m.textContent = "Wrong combination. Count again. Properly.";
+    setTimeout(() => m.classList.remove("shake"), 400);
+  }
+};
+if (S.nl){
+  nlIn.forEach((inp, i) => { inp.value = CONFIG.lock[i].n; inp.disabled = true; });
+  $("#nlGo").hidden = true; $("#nlMsg").className = "msg tag"; $("#nlMsg").textContent = "The lock is open. The final round is yours.";
+}
+
+/* Round 3 */
+let taps = 0, hintTimer;
+const rig = ["Nope. That button is decoration.","Still nothing. Try something sneakier.","I made this button unclickable on purpose.","Keep clicking. It is adorable."];
+let rigN = 0;
+function solved(){
+  if (S.r3 && !$("#r3Rev").hidden) return;
+  S.r3 = true; save(); sfx.win();
+  const rev = $("#r3Rev"); rev.hidden = false; rev.textContent = CONFIG.finalReveal; $("#r3Pic").hidden = false;
+  $("#r3Msg").textContent = "";
+  document.body.classList.add("flash"); setTimeout(()=>document.body.classList.remove("flash"),900);
+}
+$("#vault").onclick = () => {
+  const v = $("#vault");
+  v.style.transform = `translate(${(Math.random()*80-40)|0}px,${(Math.random()*30-15)|0}px)`;
+  sfx.bad(); $("#r3Msg").textContent = rig[rigN++ % rig.length];
+};
+$("#grinch").onclick = e => {
+  taps++;
+  const nose = e.target.closest("#nose");
+  if (!nose) { taps = 0; $("#r3Msg").textContent = "That’s not the nose."; return; }
+  sfx.boing(); $("#r3Msg").textContent = taps < CONFIG.noseTaps ? "Hey. Stop that." : "";
+  if (taps >= CONFIG.noseTaps) solved();
+};
+$("#override").onchange = e => { if (e.target.checked) solved(); };
+function startHintTimer(){
+  clearTimeout(hintTimer);
+  hintTimer = setTimeout(() => { const h = $("#r3Hint"); h.textContent = CONFIG.r3Hint; h.hidden = false; }, CONFIG.r3HintAfterSeconds*1000);
+}
+if (S.r3){ const rev = $("#r3Rev"); rev.hidden = false; rev.textContent = CONFIG.finalReveal; $("#r3Pic").hidden = false; }
+
+$("#reset").onclick = e => {
+  e.preventDefault();
+  if (confirm("Reset all progress on this device?")){ try { localStorage.removeItem(KEY); } catch(x){} location.reload(); }
+};
+/* Sound (synthesised, no files needed) */
+let ac, muted = false;
+function tone(f, start, dur, type, vol, slideTo){
+  if (muted) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + start;
+    o.type = type || "square"; o.frequency.setValueAtTime(f, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(vol || .07, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur);
+  } catch(e){}
+}
+const sfx = {
+  ok(){ [523,659,784,1047].forEach((f,i) => tone(f, i*.1, .18)); },
+  win(){ [523,659,784,1047,784,1047,1319].forEach((f,i) => tone(f, i*.11, .22, "triangle", .1)); },
+  bad(){ tone(220, 0, .35, "sawtooth", .08, 70); },
+  boing(){ tone(300, 0, .2, "sine", .12, 700); }
+};
+$("#mute").onchange = e => { muted = e.target.checked; };
+
+/* Snow */
+(function(){
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = $("#snow"), x = c.getContext("2d");
+  let w, h, flakes = [];
+  function size(){ w = c.width = innerWidth; h = c.height = innerHeight; }
+  size(); addEventListener("resize", size);
+  for (let i = 0; i < 70; i++) flakes.push({ x:Math.random()*innerWidth, y:Math.random()*innerHeight, r:Math.random()*2.4+.8, s:Math.random()*.8+.3, d:Math.random()*Math.PI*2 });
+  (function draw(){
+    x.clearRect(0,0,w,h); x.fillStyle = "rgba(233,245,220,.55)";
+    flakes.forEach(f => {
+      f.y += f.s; f.d += .01; f.x += Math.sin(f.d)*.4;
+      if (f.y > h){ f.y = -5; f.x = Math.random()*w; }
+      x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.283); x.fill();
+    });
+    requestAnimationFrame(draw);
+  })();
+})();
+
+/* Christmas-morning gate */
+const opensAt = new Date(CONFIG.opensAt).getTime();
+const preview = /[?&]preview/.test(location.search);
+let gi;
+function gateTick(){
+  const ms = opensAt - Date.now();
+  if (ms <= 0){ clearInterval(gi); if ($("#gate").classList.contains("on")) show("home"); return; }
+  const t = Math.ceil(ms/1000), d = Math.floor(t/86400), h = Math.floor(t%86400/3600), m = Math.floor(t%3600/60), sec = t%60;
+  $("#clock").textContent = (d ? d + "d " : "") + [h,m,sec].map(n => String(n).padStart(2,"0")).join(":");
+}
+if (!preview && Date.now() < opensAt && !isNaN(opensAt)){ show("gate"); gi = setInterval(gateTick, 1000); gateTick(); }
+else renderHome();
+</script>
+</body>
+</html>
