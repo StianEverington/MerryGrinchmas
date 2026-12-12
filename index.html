@@ -194,7 +194,7 @@ footer label{cursor:pointer}footer a{color:var(--dim)}
   <button class="ghost back" data-go="home">Back</button>
   <h2>Round 6: The Vault</h2>
   <div class="face" id="grinch"><img src="images/grinch2.jpg" alt="The Grinch glaring at you"><button id="nose" class="hot" aria-label="The Grinch’s nose"></button></div>
-  <div class="say"><p>99% complete. Did you really think I’d put the “UNLOCK VAULT” button on the main page? Amateurs.</p></div>
+  <div class="say"><p>99% complete. Did you really think I’d put the “UNLOCK VAULT” button on the main page? Amateurs.</p><p id="r3Clue"></p></div>
   <button id="vault">UNLOCK VAULT</button>
   <div class="msg bad" id="r3Msg" aria-live="polite"></div>
   <p class="dim" id="r3Hint" hidden></p>
@@ -204,7 +204,7 @@ footer label{cursor:pointer}footer a{color:var(--dim)}
 
 </main>
 <footer>
-  <label><input type="checkbox" id="override"> sys.override</label>
+  <span>Merry Grinchmas</span>
   <span><label><input type="checkbox" id="mute"> mute</label> &nbsp; <a href="#" id="reset">reset progress</a></span>
 </footer>
 
@@ -262,14 +262,15 @@ const CONFIG = {
   // Add ?preview to the web address to bypass the lock while testing.
   opensAt: "2026-12-25T16:00:00",
   noseTaps: 5,
-  r3Hint: "Hint: Grinches have a very sensitive nose. Or look at the tiny switch at the bottom.",
-  r3HintAfterSeconds: 45,
+  r3Clue: "There is no button. The way in belongs to the one part of me that always nose what’s coming. Nobody ever gives it any attention. Be persistent.",
+  r3Hint: "Look at my face. It isn’t a button, but it still wants a poke. Then another. Keep going.",
+  r3HintAfterSeconds: 95,
   finalReveal: "OVERRIDE ACCEPTED. The main haul sleeps where the spare room keeps its clothes, up high where short Grinches can’t reach. Merry Christmas, you clever lot."
 };
 /* ================== END OF EDIT BLOCK ================== */
 
 const $ = s => document.querySelector(s);
-const KEY = "grinchos-v2";
+const KEY = "grinchos-xmas26";
 let S = { r1:false, r2:false, pz:false, tq:Array(9).fill(false), tr:false, nl:false, r3:false };
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch(e){}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
@@ -591,6 +592,7 @@ if (S.nl){
 
 /* Round 3 */
 let taps = 0, hintTimer;
+$("#r3Clue").textContent = CONFIG.r3Clue;
 const rig = ["Nope. That button is decoration.","Still nothing. Try something sneakier.","I made this button unclickable on purpose.","Keep clicking. It is adorable."];
 let rigN = 0;
 function solved(){
@@ -612,7 +614,6 @@ $("#grinch").onclick = e => {
   sfx.boing(); $("#r3Msg").textContent = taps < CONFIG.noseTaps ? "Hey. Stop that." : "";
   if (taps >= CONFIG.noseTaps) solved();
 };
-$("#override").onchange = e => { if (e.target.checked) solved(); };
 function startHintTimer(){
   clearTimeout(hintTimer);
   hintTimer = setTimeout(() => { const h = $("#r3Hint"); h.textContent = CONFIG.r3Hint; h.hidden = false; }, CONFIG.r3HintAfterSeconds*1000);
