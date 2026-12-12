@@ -242,9 +242,9 @@ const CONFIG = {
   triviaLock: 5,        // seconds a question is locked after a wrong answer
   lockIntro: "Almost there. Count three things around the house, then dial the numbers in this order to open my lock.",
   lock: [   // clue = what they have to count, n = the right number (0 to 99)
-    { clue:"Every step you climb to bed, I’ve counted. How many stairs are there?", n:12 },
-    { clue:"Your faces grin at me from the living room walls. How many photos of the kids can you count in there?", n:17 },
-    { clue:"Count every leg in the dining room. Table, chairs, anything that stands on legs.", n:28 }
+    { clue:"Every step you climb to bed, I’ve counted.", n:12 },
+    { clue:"Your faces grin at me from all around. How many photos of yourselves can you count in the living room?", n:17 },
+    { clue:"How many legs in the dining room?", n:28 }
   ],
   // One list per child, in the same order as the kids above. a = correct answer, letter = what it reveals.
   trivia: [
@@ -610,7 +610,7 @@ $("#vault").onclick = () => {
 $("#grinch").onclick = e => {
   taps++;
   const nose = e.target.closest("#nose");
-  if (!nose) { taps = 0; $("#r3Msg").textContent = "That’s not the nose."; return; }
+  if (!nose) { taps = 0; $("#r3Msg").textContent = "Keep your nose out."; return; }
   sfx.boing(); $("#r3Msg").textContent = taps < CONFIG.noseTaps ? "Hey. Stop that." : "";
   if (taps >= CONFIG.noseTaps) solved();
 };
